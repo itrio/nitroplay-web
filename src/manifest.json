@@ -1,11 +1,11 @@
 {
-    "name": "Jellyfin",
-    "description": "The Free Software Media System",
+    "name": "NitroPlay",
+    "description": "NitroPlay Media System",
     "lang": "en-US",
-    "short_name": "Jellyfin",
+    "short_name": "NitroPlay",
     "start_url": "index.html#/home",
-    "theme_color": "#101010",
-    "background_color": "#101010",
+    "theme_color": "#143B6B",
+    "background_color": "#0B1B36",
     "display": "standalone",
     "icons": [
         {
@@ -21,6 +21,11 @@
         {
             "sizes": "144x144",
             "src": "favicons/touchicon144.png",
+            "type": "image/png"
+        },
+        {
+            "sizes": "192x192",
+            "src": "favicons/android-chrome-192x192.png",
             "type": "image/png"
         },
         {

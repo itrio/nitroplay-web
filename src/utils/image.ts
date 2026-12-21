@@ -51,6 +51,8 @@ export function getDeviceIcon(info: DeviceInfoDto | SessionInfoDto) {
         case 'Kodi':
         case 'Kodi JellyCon':
             return BASE_DEVICE_IMAGE_URL + 'kodi.svg';
+        case 'NitroPlay Android':
+        case 'NitroPlay Android TV':
         case 'Jellyfin Android':
         case 'AndroidTV':
         case 'Android TV':
@@ -81,6 +83,7 @@ export function getDeviceIcon(info: DeviceInfoDto | SessionInfoDto) {
             return BASE_DEVICE_IMAGE_URL + 'titanos.svg';
         case 'Finamp':
             return BASE_DEVICE_IMAGE_URL + 'finamp.svg';
+        case 'NitroPlay Web':
         case 'Jellyfin Web':
             return getWebDeviceIcon((info as DeviceInfoDto).Name || (info as SessionInfoDto).DeviceName);
         default:

@@ -1,8 +1,8 @@
-import icon from '@jellyfin/ux-web/icon-transparent.png';
 import Button from '@mui/material/Button/Button';
 import React, { FC } from 'react';
 import { Link } from 'react-router-dom';
 
+import icon from 'assets/img/icon-transparent.png';
 import { useSystemInfo } from 'hooks/useSystemInfo';
 
 const ServerButton: FC = () => {
@@ -22,15 +22,15 @@ const ServerButton: FC = () => {
                     alt=''
                     aria-hidden
                     style={{
-                        maxHeight: '1.25em',
-                        maxWidth: '1.25em'
+                        maxHeight: '1.5em',
+                        maxWidth: '1.5em'
                     }}
                 />
             }
             component={Link}
             to='/'
         >
-            {isPending ? '' : (systemInfo?.ServerName || 'Jellyfin')}
+            {isPending ? '' : (systemInfo?.ServerName || 'NitroPlay')}
         </Button>
     );
 };
