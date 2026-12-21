@@ -1,0 +1,111 @@
+.np-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 16px 20px 64px;
+    color: #f3f6fb;
+}
+
+.np-subnav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, rgba(11, 27, 54, 0.92), rgba(20, 40, 75, 0.85));
+    border: 1px solid rgba(60, 153, 212, 0.25);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.np-card {
+    background: linear-gradient(180deg, rgba(17, 34, 64, 0.9), rgba(11, 24, 46, 0.95));
+    border: 1px solid rgba(60, 153, 212, 0.2);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+}
+
+.np-poster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px;
+}
+
+.np-poster-card {
+    position: relative;
+    background: rgba(14, 29, 56, 0.92);
+    border: 1px solid rgba(60, 153, 212, 0.18);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.np-poster-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 155, 38, 0.65);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
+}
+
+.np-poster-img-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: #091529;
+    overflow: hidden;
+}
+
+.np-poster-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.np-spoiler-blur {
+    filter: blur(6px);
+    cursor: pointer;
+    user-select: none;
+    transition: filter 0.2s ease;
+}
+
+.np-spoiler-blur:hover {
+    filter: blur(3px);
+}
+
+.np-details-social-dock {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1200;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    background: linear-gradient(155deg, rgba(11, 27, 54, 0.97), rgba(18, 42, 82, 0.97));
+    border: 1px solid rgba(255, 155, 38, 0.45);
+    border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    color: #f3f6fb;
+    overflow: hidden;
+}
+
+@media (max-width: 600px) {
+    .np-shell {
+        padding: 10px 10px 72px;
+    }
+
+    .np-poster-grid {
+        grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+        gap: 10px;
+    }
+
+    .np-details-social-dock {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+    }
+}

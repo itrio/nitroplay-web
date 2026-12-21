@@ -1,4 +1,5 @@
 import Dashboard from '@mui/icons-material/Dashboard';
+import DynamicFeed from '@mui/icons-material/DynamicFeed';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import LibraryAdd from '@mui/icons-material/LibraryAdd';
@@ -88,6 +89,14 @@ const ServerDrawerSection = () => {
                         <People />
                     </ListItemIcon>
                     <ListItemText primary={globalize.translate('HeaderUsers')} />
+                </ListItemLink>
+            </ListItem>
+            <ListItem disablePadding>
+                <ListItemLink to='/nitroplay/admin'>
+                    <ListItemIcon>
+                        <DynamicFeed />
+                    </ListItemIcon>
+                    <ListItemText primary='NitroPlay Social & Pedidos' />
                 </ListItemLink>
             </ListItem>
             <ListItem disablePadding>

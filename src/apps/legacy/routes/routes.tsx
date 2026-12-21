@@ -1,6 +1,7 @@
 import { Navigate, RouteObject } from 'react-router-dom';
 import React from 'react';
 
+import { NITROPLAY_SOCIAL_ROUTES } from 'apps/nitroplay/routes';
 import ConnectionRequired from 'components/ConnectionRequired';
 import { toAsyncPageRoute } from 'components/router/AsyncRoute';
 import { toViewManagerPageRoute } from 'components/router/LegacyRoute';
@@ -24,7 +25,8 @@ export const APP_ROUTES: RouteObject[] = [
                 Component: ConnectionRequired,
                 children: [
                     ...ASYNC_USER_ROUTES.map(toAsyncPageRoute),
-                    ...LEGACY_USER_ROUTES.map(toViewManagerPageRoute)
+                    ...LEGACY_USER_ROUTES.map(toViewManagerPageRoute),
+                    ...NITROPLAY_SOCIAL_ROUTES
                 ],
                 ErrorBoundary
             },

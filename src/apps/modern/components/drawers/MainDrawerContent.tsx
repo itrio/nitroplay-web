@@ -1,5 +1,10 @@
+import AutoStories from '@mui/icons-material/AutoStories';
+import DynamicFeed from '@mui/icons-material/DynamicFeed';
+import Explore from '@mui/icons-material/Explore';
 import Favorite from '@mui/icons-material/Favorite';
 import Home from '@mui/icons-material/Home';
+import Inbox from '@mui/icons-material/Inbox';
+import Person from '@mui/icons-material/Person';
 import Divider from '@mui/material/Divider';
 import Icon from '@mui/material/Icon';
 import List from '@mui/material/List';
@@ -51,6 +56,58 @@ const MainDrawerContent = () => {
                             <Favorite />
                         </ListItemIcon>
                         <ListItemText primary={globalize.translate('Favorites')} />
+                    </ListItemLink>
+                </ListItem>
+            </List>
+
+            {/* NITROPLAY SOCIAL */}
+            <Divider />
+            <List
+                aria-labelledby='nitroplay-social-subheader'
+                subheader={
+                    <ListSubheader component='div' id='nitroplay-social-subheader'>
+                        NitroPlay Social
+                    </ListSubheader>
+                }
+            >
+                <ListItem disablePadding>
+                    <ListItemLink to='/nitroplay/feed'>
+                        <ListItemIcon>
+                            <DynamicFeed />
+                        </ListItemIcon>
+                        <ListItemText primary='Feed da Galera' />
+                    </ListItemLink>
+                </ListItem>
+                <ListItem disablePadding>
+                    <ListItemLink to='/nitroplay/discover'>
+                        <ListItemIcon>
+                            <Explore />
+                        </ListItemIcon>
+                        <ListItemText primary='Descobrir & Pedir' />
+                    </ListItemLink>
+                </ListItem>
+                <ListItem disablePadding>
+                    <ListItemLink to='/nitroplay/requests'>
+                        <ListItemIcon>
+                            <Inbox />
+                        </ListItemIcon>
+                        <ListItemText primary='Fila de Pedidos' />
+                    </ListItemLink>
+                </ListItem>
+                <ListItem disablePadding>
+                    <ListItemLink to='/nitroplay/diary'>
+                        <ListItemIcon>
+                            <AutoStories />
+                        </ListItemIcon>
+                        <ListItemText primary='Meu Diário' />
+                    </ListItemLink>
+                </ListItem>
+                <ListItem disablePadding>
+                    <ListItemLink to='/nitroplay/profile'>
+                        <ListItemIcon>
+                            <Person />
+                        </ListItemIcon>
+                        <ListItemText primary='Perfil & Amigos' />
                     </ListItemLink>
                 </ListItem>
             </List>

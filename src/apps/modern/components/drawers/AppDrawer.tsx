@@ -18,7 +18,8 @@ const MAIN_DRAWER_ROUTES = [
 
 /** Utility function to check if a path has a drawer. */
 export const isDrawerPath = (path: string) => (
-    MAIN_DRAWER_ROUTES.some(route => route.path === path || `/${route.path}` === path)
+    path.indexOf('/nitroplay') === 0
+    || MAIN_DRAWER_ROUTES.some(route => route.path === path || `/${route.path}` === path)
 );
 
 const AppDrawer: FC<ResponsiveDrawerProps> = ({

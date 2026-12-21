@@ -4,6 +4,7 @@ import { type Theme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { Outlet, useLocation } from 'react-router-dom';
 
+import GlobalSocialWidgets from 'apps/nitroplay/components/GlobalSocialWidgets';
 import AppBody from 'components/AppBody';
 import CustomCss from 'components/CustomCss';
 import OffsetAppBar from 'components/OffsetAppBar';
@@ -75,6 +76,7 @@ export const Component = () => {
                     </AppBody>
                 </Box>
             </Box>
+            <GlobalSocialWidgets />
             <ThemeCss />
             <CustomCss />
         </LibraryProvider>

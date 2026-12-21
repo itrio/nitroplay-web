@@ -2,6 +2,8 @@ import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import ArrowDropDown from '@mui/icons-material/ArrowDropDown';
+import DynamicFeed from '@mui/icons-material/DynamicFeed';
+import Explore from '@mui/icons-material/Explore';
 import Favorite from '@mui/icons-material/Favorite';
 import Button from '@mui/material/Button/Button';
 import Icon from '@mui/material/Icon';
@@ -131,6 +133,26 @@ const UserViewNav = () => {
                 to='/home?tab=1'
             >
                 {globalize.translate(MetaView.Favorites.Name)}
+            </Button>
+
+            <Button
+                variant='text'
+                color={location.pathname.indexOf('/nitroplay/discover') === 0 || location.pathname.indexOf('/nitroplay/requests') === 0 ? 'primary' : 'inherit'}
+                startIcon={<Explore />}
+                component={Link}
+                to='/nitroplay/discover'
+            >
+                Descobrir
+            </Button>
+
+            <Button
+                variant='text'
+                color={location.pathname.indexOf('/nitroplay/feed') === 0 || location.pathname.indexOf('/nitroplay/diary') === 0 || location.pathname.indexOf('/nitroplay/profile') === 0 ? 'primary' : 'inherit'}
+                startIcon={<DynamicFeed />}
+                component={Link}
+                to='/nitroplay/feed'
+            >
+                Social
             </Button>
 
             {primaryNavItems?.map(navItem => {
