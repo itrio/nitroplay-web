@@ -15,7 +15,7 @@ import React, { useEffect, useState } from 'react';
 
 import { nitroPlayApi } from '../api';
 import NitroPlayShell from '../components/NitroPlayShell';
-import type { TraktImportItem, TraktImportResult, UserNotificationPrefs } from '../types';
+import type { DeviceLocation, TraktImportItem, TraktImportResult, UserNotificationPrefs } from '../types';
 
 function parseTraktJsonExport(rawText: string): TraktImportItem[] {
     const parsed = JSON.parse(rawText);
@@ -61,16 +61,38 @@ const SettingsPage: React.FC = () => {
     const [ traktUser, setTraktUser ] = useState('');
     const [ importing, setImporting ] = useState(false);
     const [ importResult, setImportResult ] = useState<TraktImportResult | null>(null);
+    const [ devices, setDevices ] = useState<DeviceLocation[]>([]);
+    const [ deviceNames, setDeviceNames ] = useState<Record<string, string>>({});
 
     useEffect(() => {
-        nitroPlayApi.getMyPreferences()
-            .then(p => {
+        Promise.all([
+            nitroPlayApi.getMyPreferences(),
+            nitroPlayApi.listDevices().catch(() => [] as DeviceLocation[])
+        ])
+            .then(([ p, devs ]) => {
                 setPrefs(p);
                 setLocationsText((p.savedLocations || [ 'Em casa', 'Cinema' ]).join(', '));
+                setDevices(devs || []);
+                const map: Record<string, string> = {};
+                (devs || []).forEach(d => {
+                    map[d.deviceId] = d.customLocationName || d.effectiveLocation;
+                });
+                setDeviceNames(map);
             })
             .catch(() => undefined)
             .finally(() => setLoading(false));
     }, []);
+
+    const handleRenameDevice = async (deviceId: string) => {
+        const name = (deviceNames[deviceId] || '').trim();
+        try {
+            const updated = await nitroPlayApi.renameDevice(deviceId, name);
+            setDevices(prev => prev.map(d => (d.deviceId === deviceId ? updated : d)));
+            setMsg({ type: 'success', text: `Local do dispositivo salvo como "${updated.effectiveLocation}"!` });
+        } catch {
+            setMsg({ type: 'error', text: 'Não foi possível renomear o dispositivo.' });
+        }
+    };
 
     const handleSavePrefs = async () => {
         setSaving(true);
@@ -253,6 +275,48 @@ const SettingsPage: React.FC = () => {
                             </Box>
                         </Stack>
                     </Box>
+
+                    {/* Devices -> Automatic Location mapping */}
+                    {devices.length > 0 && (
+                        <Box className='np-card'>
+                            <Typography variant='h6' sx={{ fontWeight: 800, color: '#ffba52', mb: 0.5 }}>
+                                📺 Meus Dispositivos (Locais Automáticos)
+                            </Typography>
+                            <Typography variant='body2' sx={{ color: '#9ab6d6', mb: 2 }}>
+                                Dê um nome amigável para cada TV, celular ou navegador (ex: “TV da Sala”, “TV do Quarto”). Assim, toda vez que assistir ali, o local já entra automaticamente no diário!
+                            </Typography>
+                            <Stack spacing={1.5}>
+                                {devices.map(dev => (
+                                    <Stack key={dev.deviceId} direction={{ xs: 'column', sm: 'row' }} spacing={1.2} alignItems={{ sm: 'center' }}>
+                                        <Box sx={{ minWidth: 190 }}>
+                                            <Typography variant='body2' sx={{ fontWeight: 700, color: '#fff' }}>
+                                                {dev.defaultDeviceName || dev.clientName || dev.deviceId}
+                                            </Typography>
+                                            <Typography variant='caption' sx={{ color: '#7f9ec2' }}>
+                                                {dev.clientName || 'Dispositivo NitroPlay'}
+                                            </Typography>
+                                        </Box>
+                                        <TextField
+                                            size='small'
+                                            fullWidth
+                                            label='Local automático'
+                                            placeholder='Ex: TV da Sala'
+                                            value={deviceNames[dev.deviceId] || ''}
+                                            onChange={e => setDeviceNames(prev => ({ ...prev, [dev.deviceId]: e.target.value }))}
+                                        />
+                                        <Button
+                                            size='small'
+                                            variant='outlined'
+                                            onClick={() => handleRenameDevice(dev.deviceId)}
+                                            sx={{ borderColor: '#3c99d4', color: '#8fd3ff', textTransform: 'none', whiteSpace: 'nowrap' }}
+                                        >
+                                            Salvar local
+                                        </Button>
+                                    </Stack>
+                                ))}
+                            </Stack>
+                        </Box>
+                    )}
 
                     {/* Trakt Importer */}
                     <Box className='np-card'>

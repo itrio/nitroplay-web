@@ -1,5 +1,6 @@
 import Bookmark from '@mui/icons-material/Bookmark';
 import BookmarkBorder from '@mui/icons-material/BookmarkBorder';
+import CheckCircle from '@mui/icons-material/CheckCircle';
 import Close from '@mui/icons-material/Close';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
@@ -11,6 +12,7 @@ import AvatarGroup from '@mui/material/AvatarGroup';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
+import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import React, { useEffect, useState } from 'react';
@@ -21,6 +23,7 @@ import { useApi } from 'hooks/useApi';
 import { nitroPlayApi, resolveServerAssetUrl } from '../api';
 import type { CatalogDetail, PendingWatchPrompt } from '../types';
 import StarRating from './StarRating';
+import WatchRoomManager, { openWatchRoomDialog } from './WatchRoomManager';
 import WatchSessionModal, { type WatchSessionModalSeed } from './WatchSessionModal';
 
 import '../nitroplay.scss';
@@ -32,18 +35,20 @@ export const GlobalSocialWidgets: React.FC = () => {
     const navigate = useNavigate();
 
     const [ pendingPrompt, setPendingPrompt ] = useState<PendingWatchPrompt | null>(null);
+    const [ quickRating, setQuickRating ] = useState<number | undefined>(undefined);
     const [ modalSeed, setModalSeed ] = useState<WatchSessionModalSeed | null>(null);
     const [ modalOpen, setModalOpen ] = useState(false);
 
     const [ itemSocial, setItemSocial ] = useState<CatalogDetail | null>(null);
     const [ dockExpanded, setDockExpanded ] = useState(true);
     const [ dockHidden, setDockHidden ] = useState(false);
+    const [ toast, setToast ] = useState<string | null>(null);
 
     const isVideoPage = location.pathname === '/video';
     const isDetailsPage = location.pathname === '/details';
     const detailsItemId = isDetailsPage ? searchParams.get('id') : null;
 
-    // Check pending post-playback prompts when returning from video or navigating
+    // Check lightweight post-playback star-rating prompts (the watch itself was ALREADY auto-recorded!)
     useEffect(() => {
         if (!user || isVideoPage) return;
         let cancelled = false;
@@ -51,6 +56,7 @@ export const GlobalSocialWidgets: React.FC = () => {
             .then(prompts => {
                 if (!cancelled && prompts && prompts.length > 0) {
                     setPendingPrompt(prompts[0]);
+                    setQuickRating(undefined);
                 }
             })
             .catch(() => undefined);
@@ -86,20 +92,39 @@ export const GlobalSocialWidgets: React.FC = () => {
         nitroPlayApi.dismissPrompt(id).catch(() => undefined);
     };
 
-    const handleOpenPromptModal = () => {
-        if (!pendingPrompt) return;
-        setModalSeed({
-            tmdbId: pendingPrompt.tmdbId,
-            mediaType: pendingPrompt.mediaType,
-            title: pendingPrompt.title,
-            posterUrl: pendingPrompt.posterUrl,
-            jellyfinItemId: pendingPrompt.jellyfinItemId,
-            seasonNumber: pendingPrompt.seasonNumber,
-            episodeNumber: pendingPrompt.episodeNumber,
-            dismissPromptId: pendingPrompt.id
-        });
-        setPendingPrompt(null);
-        setModalOpen(true);
+    // 1-click inline star rating directly on the auto-recorded session!
+    const handleQuickStarRate = async (stars: number | undefined) => {
+        if (!pendingPrompt || !stars) return;
+        setQuickRating(stars);
+        try {
+            if (pendingPrompt.sessionId) {
+                await nitroPlayApi.rateSession(pendingPrompt.sessionId, {
+                    rating: stars,
+                    hasSpoiler: false,
+                    liked: stars >= 4.5
+                });
+            } else {
+                await nitroPlayApi.createSession({
+                    tmdbId: pendingPrompt.tmdbId,
+                    mediaType: pendingPrompt.mediaType,
+                    seasonNumber: pendingPrompt.seasonNumber,
+                    episodeNumber: pendingPrompt.episodeNumber,
+                    jellyfinItemId: pendingPrompt.jellyfinItemId,
+                    location: pendingPrompt.location,
+                    companionUserIds: [],
+                    rating: stars,
+                    hasSpoiler: false,
+                    liked: stars >= 4.5,
+                    dismissPromptId: pendingPrompt.id,
+                    fallbackTitle: pendingPrompt.title,
+                    fallbackPosterPath: pendingPrompt.posterUrl
+                });
+            }
+            setToast(`Nota ${stars}★ salva para "${pendingPrompt.title}"!`);
+            setPendingPrompt(null);
+        } catch {
+            setToast('Não foi possível salvar a nota.');
+        }
     };
 
     const handleToggleWatchlist = async () => {
@@ -114,11 +139,14 @@ export const GlobalSocialWidgets: React.FC = () => {
 
     return (
         <>
-            {/* Post-playback prompt ("Acabou de assistir X! Com quem você assistiu?") */}
+            {/* Collective Watch Room prompt on session start + toolbar trigger */}
+            <WatchRoomManager />
+
+            {/* Lightweight 1-click star rating card after automatic watch recording */}
             {pendingPrompt && !modalOpen && (
                 <Box
                     className='np-details-social-dock'
-                    sx={{ bottom: itemSocial && !dockHidden ? 240 : 20, borderColor: '#ff9b26' }}
+                    sx={{ bottom: itemSocial && !dockHidden ? 245 : 20, borderColor: '#2ee58d' }}
                 >
                     <Box sx={{ p: 2 }}>
                         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
@@ -127,47 +155,53 @@ export const GlobalSocialWidgets: React.FC = () => {
                                     component='img'
                                     src={resolveServerAssetUrl(pendingPrompt.posterUrl)}
                                     alt={pendingPrompt.title}
-                                    sx={{ width: 52, height: 76, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }}
+                                    sx={{ width: 48, height: 72, borderRadius: 1.5, objectFit: 'cover', flexShrink: 0 }}
                                 />
                             )}
                             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                                <Typography variant='caption' sx={{ color: '#ff9b26', fontWeight: 800, letterSpacing: 0.4 }}>
-                                    🎬 ACABOU DE ASSISTIR
+                                <Typography variant='caption' sx={{ color: '#2ee58d', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 0.4 }}>
+                                    <CheckCircle sx={{ fontSize: 14 }} /> SALVO AUTOMATICAMENTE NO DIÁRIO
                                 </Typography>
                                 <Typography variant='subtitle2' sx={{ fontWeight: 800, color: '#fff', mt: 0.2 }}>
                                     {pendingPrompt.title}
                                 </Typography>
-                                <Typography variant='caption' sx={{ color: '#bdd4ec', display: 'block', mt: 0.4 }}>
-                                    Assistiu com amigos? Registre quem estava, o local e sua nota!
+                                <Typography variant='caption' sx={{ color: '#9ab6d6', display: 'block', mt: 0.2 }}>
+                                    {pendingPrompt.location ? `📍 ${pendingPrompt.location}` : ''}
+                                    {pendingPrompt.companionsSummary ? ` · 👥 Com ${pendingPrompt.companionsSummary}` : ''}
                                 </Typography>
                             </Box>
                             <IconButton size='small' onClick={handleDismissPrompt} sx={{ color: '#8faac9' }}>
                                 <Close fontSize='small' />
                             </IconButton>
                         </Box>
-                        <Stack direction='row' spacing={1} sx={{ mt: 1.5 }}>
-                            <Button
-                                fullWidth
-                                size='small'
-                                variant='contained'
-                                startIcon={<Group fontSize='small' />}
-                                onClick={handleOpenPromptModal}
-                                sx={{
-                                    backgroundColor: '#ff9b26',
-                                    color: '#0b1b36',
-                                    fontWeight: 800,
-                                    textTransform: 'none',
-                                    '&:hover': { backgroundColor: '#ffad47' }
-                                }}
-                            >
-                                Marcar amigos & Avaliar
-                            </Button>
+
+                        <Box sx={{ mt: 1.5, p: 1.2, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.05)', textAlign: 'center' }}>
+                            <Typography variant='caption' sx={{ color: '#ffba52', display: 'block', mb: 0.6, fontWeight: 700 }}>
+                                Que nota você dá? (1 clique)
+                            </Typography>
+                            <StarRating value={quickRating} onChange={handleQuickStarRate} size='large' />
+                        </Box>
+
+                        <Stack direction='row' spacing={1} justifyContent='space-between' sx={{ mt: 1 }}>
+                            {pendingPrompt.sessionId && (
+                                <Button
+                                    size='small'
+                                    onClick={() => {
+                                        const sid = pendingPrompt.sessionId;
+                                        handleDismissPrompt();
+                                        navigate(`/nitroplay/session/${sid}`);
+                                    }}
+                                    sx={{ color: '#8fd3ff', textTransform: 'none', fontSize: '0.78rem' }}
+                                >
+                                    Escrever comentário
+                                </Button>
+                            )}
                             <Button
                                 size='small'
                                 onClick={handleDismissPrompt}
-                                sx={{ color: '#9ab6d6', textTransform: 'none' }}
+                                sx={{ color: '#9ab6d6', textTransform: 'none', ml: 'auto', fontSize: '0.78rem' }}
                             >
-                                Depois
+                                Pular
                             </Button>
                         </Stack>
                     </Box>
@@ -200,7 +234,7 @@ export const GlobalSocialWidgets: React.FC = () => {
                                 </Typography>
                             ) : (
                                 <Typography variant='caption' sx={{ color: '#9ab6d6' }}>
-                                    Seja o 1º a avaliar
+                                    Ninguém avaliou ainda
                                 </Typography>
                             )}
                         </Box>
@@ -238,7 +272,7 @@ export const GlobalSocialWidgets: React.FC = () => {
                                             ))}
                                         </AvatarGroup>
                                         <Typography variant='caption' sx={{ color: '#9ab6d6' }}>
-                                            {itemSocial.friendsRatings.length} amigo(s) no diário
+                                            {itemSocial.friendsRatings.length} amigo(s) assistiram
                                         </Typography>
                                     </Stack>
                                     <Stack spacing={0.8} sx={{ maxHeight: 130, overflowY: 'auto' }}>
@@ -278,6 +312,20 @@ export const GlobalSocialWidgets: React.FC = () => {
                                     size='small'
                                     variant='contained'
                                     startIcon={<Group fontSize='small' />}
+                                    onClick={openWatchRoomDialog}
+                                    sx={{
+                                        backgroundColor: '#ff9b26',
+                                        color: '#0b1b36',
+                                        fontWeight: 800,
+                                        textTransform: 'none',
+                                        '&:hover': { backgroundColor: '#ffad47' }
+                                    }}
+                                >
+                                    Sessão Coletiva
+                                </Button>
+                                <Button
+                                    size='small'
+                                    variant='outlined'
                                     onClick={() => {
                                         setModalSeed({
                                             tmdbId: itemSocial.media.tmdbId,
@@ -289,15 +337,9 @@ export const GlobalSocialWidgets: React.FC = () => {
                                         });
                                         setModalOpen(true);
                                     }}
-                                    sx={{
-                                        backgroundColor: '#ff9b26',
-                                        color: '#0b1b36',
-                                        fontWeight: 800,
-                                        textTransform: 'none',
-                                        '&:hover': { backgroundColor: '#ffad47' }
-                                    }}
+                                    sx={{ borderColor: '#ff9b26', color: '#ffba52', textTransform: 'none', minWidth: 'auto', px: 1.4 }}
                                 >
-                                    Assistimos Juntos / Avaliar
+                                    Avaliar
                                 </Button>
                                 <IconButton
                                     size='small'
@@ -341,6 +383,8 @@ export const GlobalSocialWidgets: React.FC = () => {
                     }
                 }}
             />
+
+            <Snackbar open={Boolean(toast)} autoHideDuration={3500} onClose={() => setToast(null)} message={toast} />
         </>
     );
 };

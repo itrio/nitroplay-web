@@ -1,11 +1,14 @@
+import { appHost } from 'components/apphost';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
 import type {
+    ActiveWatchRoom,
     ActivityComment,
     ActivityFeedItem,
     CatalogDetail,
     CreateWatchSessionPayload,
     CustomList,
+    DeviceLocation,
     DiscoverHome,
     MediaRequest,
     MediaSummary,
@@ -15,11 +18,19 @@ import type {
     TraktImportItem,
     TraktImportResult,
     UpdateParticipantRatingPayload,
+    UpdateWatchRoomPayload,
     UserNotificationPrefs,
     UserSocialProfile,
     UserSummary,
     WatchSession
 } from './types';
+
+export function getClientDeviceIdentity(): { deviceId: string; deviceName: string; clientName: string } {
+    const deviceId = typeof appHost.deviceId === 'function' ? (appHost.deviceId() || '') : '';
+    const deviceName = typeof appHost.deviceName === 'function' ? (appHost.deviceName() || 'Navegador') : 'Navegador';
+    const clientName = typeof appHost.appName === 'function' ? (appHost.appName() || 'NitroPlay Web') : 'NitroPlay Web';
+    return { deviceId, deviceName, clientName };
+}
 
 function getAuthContext(): { baseUrl: string; token: string } {
     const client = ServerConnections.currentApiClient();
@@ -248,7 +259,42 @@ export const nitroPlayApi = {
         nitroFetch<SocialAdminSettings>('/NitroPlay/Admin/Settings', { method: 'PUT', body: settings }),
 
     testAdminNotification: () =>
-        nitroFetch<Record<string, string>>('/NitroPlay/Admin/TestNotification', { method: 'POST' })
+        nitroFetch<Record<string, string>>('/NitroPlay/Admin/TestNotification', { method: 'POST' }),
+
+    getWatchRoom: () => {
+        const dev = getClientDeviceIdentity();
+        const params = [
+            `deviceId=${encodeURIComponent(dev.deviceId)}`,
+            `deviceName=${encodeURIComponent(dev.deviceName)}`,
+            `clientName=${encodeURIComponent(dev.clientName)}`
+        ];
+        return nitroFetch<ActiveWatchRoom>(`/NitroPlay/WatchRoom?${params.join('&')}`);
+    },
+
+    setWatchRoom: (companionUserIds: string[], customLocationName?: string) => {
+        const dev = getClientDeviceIdentity();
+        const payload: UpdateWatchRoomPayload = {
+            deviceId: dev.deviceId,
+            deviceName: dev.deviceName,
+            clientName: dev.clientName,
+            customLocationName,
+            companionUserIds
+        };
+        return nitroFetch<ActiveWatchRoom>('/NitroPlay/WatchRoom', { method: 'PUT', body: payload });
+    },
+
+    clearWatchRoom: () => {
+        const dev = getClientDeviceIdentity();
+        return nitroFetch<void>(`/NitroPlay/WatchRoom?deviceId=${encodeURIComponent(dev.deviceId)}`, { method: 'DELETE' });
+    },
+
+    listDevices: () => nitroFetch<DeviceLocation[]>('/NitroPlay/Devices'),
+
+    renameDevice: (deviceId: string, customLocationName: string) =>
+        nitroFetch<DeviceLocation>(`/NitroPlay/Devices/${encodeURIComponent(deviceId)}`, {
+            method: 'PUT',
+            body: { customLocationName }
+        })
 };
 
 export function formatRelativeDate(isoDate?: string): string {

@@ -136,6 +136,38 @@ export interface PendingWatchPrompt {
     posterUrl?: string;
     jellyfinItemId?: string;
     finishedAtUtc: string;
+    sessionId?: string;
+    location?: string;
+    companionsSummary?: string;
+}
+
+export interface ActiveWatchRoom {
+    deviceId: string;
+    deviceName?: string;
+    locationLabel: string;
+    isCustomLocation: boolean;
+    isActive: boolean;
+    companionUserIds: string[];
+    companions: UserSummary[];
+    startedAtUtc?: string;
+    expiresAtUtc?: string;
+}
+
+export interface UpdateWatchRoomPayload {
+    deviceId?: string;
+    deviceName?: string;
+    clientName?: string;
+    customLocationName?: string;
+    companionUserIds: string[];
+}
+
+export interface DeviceLocation {
+    deviceId: string;
+    defaultDeviceName?: string;
+    customLocationName?: string;
+    effectiveLocation: string;
+    clientName?: string;
+    updatedAtUtc: string;
 }
 
 export interface MediaRequest {
